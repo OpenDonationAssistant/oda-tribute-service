@@ -7,6 +7,7 @@ import io.github.opendonationassistant.rabbit.RabbitClient;
 import io.github.opendonationassistant.tribute.RecipientSettings;
 import io.github.opendonationassistant.tribute.RecipientSettingsRepository;
 import io.github.opendonationassistant.tribute.command.AddHistoryItemCommand;
+import io.github.opendonationassistant.tribute.metrics.TributeMetrics;
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.annotation.Body;
 import io.micronaut.http.annotation.Controller;
@@ -33,16 +34,19 @@ public class TributeWebhook {
   private final RabbitClient commandsFacade;
   private final ObjectMapper objectMapper;
   private final RecipientSettingsRepository settingsRepository;
+  private final TributeMetrics metrics;
 
   @Inject
   public TributeWebhook(
     @Named("commands") RabbitClient commandsFacade,
     RecipientSettingsRepository settingsRepository,
-    ObjectMapper objectMapper
+    ObjectMapper objectMapper,
+    TributeMetrics metrics
   ) {
     this.commandsFacade = commandsFacade;
     this.objectMapper = objectMapper;
     this.settingsRepository = settingsRepository;
+    this.metrics = metrics;
   }
 
   @Post("/tribute/webhook/{recipientId}")
@@ -55,17 +59,27 @@ public class TributeWebhook {
       "Received tribute webhook",
       Map.of("recipientId", recipientId, "payload", payload)
     );
+    metrics.eventReceived(payload.name());
     final Optional<RecipientSettings> settings = settingsRepository
       .findByRecipientId(recipientId)
       .stream()
       .findFirst();
     if (settings.isEmpty()) {
+      metrics.eventNoSettings(payload.name());
       return CompletableFuture.completedFuture(HttpResponse.noContent());
     }
-    var command = convert(recipientId, payload, settings.get());
+    AddHistoryItemCommand command;
+    try {
+      command = convert(recipientId, payload, settings.get());
+    } catch (RuntimeException e) {
+      metrics.eventInvalid(payload.name());
+      throw e;
+    }
     if (command == null) {
+      metrics.eventUnhandled(payload.name());
       return CompletableFuture.completedFuture(HttpResponse.noContent());
     }
+    metrics.eventHandled(payload.name());
     return CompletableFuture.runAsync(() -> commandsFacade.sendCommand(command)
     ).thenApply(_ -> HttpResponse.ok());
   }

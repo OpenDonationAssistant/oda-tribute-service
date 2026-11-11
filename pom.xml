@@ -10,20 +10,20 @@
   <parent>
     <groupId>io.micronaut.platform</groupId>
     <artifactId>micronaut-parent</artifactId>
-    <version>5.0.6</version>
+    <version>5.2.5</version>
   </parent>
 
   <properties>
     <packaging>jar</packaging>
     <jdk.version>25</jdk.version>
     <release.version>25</release.version>
-    <micronaut.version>5.0.6</micronaut.version>
+    <micronaut.version>5.2.5</micronaut.version>
     <micronaut.test.resources.enabled>true</micronaut.test.resources.enabled>
     <micronaut.aot.enabled>false</micronaut.aot.enabled>
     <micronaut.aot.packageName>io.github.opendonationassistant.aot.generated</micronaut.aot.packageName>
     <micronaut.runtime>netty</micronaut.runtime>
     <exec.mainClass>io.github.opendonationassistant.Application</exec.mainClass>
-    <oda.version>0.11.228</oda.version>
+    <oda.version>0.12.249</oda.version>
     <sonar.organization>opendonationassistant</sonar.organization>
     <sonar.projectKey>OpenDonationAssistant_oda-tribute-service</sonar.projectKey>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
@@ -345,29 +345,6 @@
             <arg>-Amicronaut.processing.module=oda-tribute-service</arg>
           </compilerArgs>
         </configuration>
-      </plugin>
-
-      <plugin>
-        <groupId>org.openapitools</groupId>
-        <artifactId>openapi-generator-maven-plugin</artifactId>
-        <version>7.2.0</version>
-        <executions>
-          <execution>
-            <phase>package</phase>
-            <goals>
-              <goal>generate</goal>
-            </goals>
-            <configuration>
-              <inputSpec>${project.basedir}/target/classes/META-INF/swagger/oda-tribute-service-1.0.0.yml</inputSpec>
-              <generatorName>typescript-axios</generatorName>
-              <configurationFile>openapi-config.json</configurationFile>
-              <configOptions>
-                <output>${project.build.directory}/</output>
-                <npmVersion>${project.version}</npmVersion>
-              </configOptions>
-            </configuration>
-          </execution>
-        </executions>
       </plugin>
 
       <plugin>
