@@ -11,6 +11,9 @@ import io.micronaut.serde.annotation.Serdeable;
 public record RecipientSettings(
   @Id @MappedProperty(type = DataType.UUID) String id,
   String recipientId,
+  String tokenId,
+  boolean enabled,
+  boolean deleted,
   boolean handleDonations,
   boolean handleSubscriptions,
   boolean handlePurchases,

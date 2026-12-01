@@ -143,6 +143,67 @@ public class TributeMetricsTest {
   }
 
   @Test
+  public void countsUnauthorizedEventsPerType() {
+    var registry = new SimpleMeterRegistry();
+    var metrics = new TributeMetrics(registry);
+
+    metrics.eventUnauthorized("unknown");
+    metrics.eventUnauthorized("unknown");
+
+    assertEquals(
+      2,
+      registry
+        .counter(
+          TributeMetrics.EVENTS_UNAUTHORIZED_METRIC_NAME,
+          TributeMetrics.TYPE_TAG,
+          "unknown"
+        )
+        .count()
+    );
+  }
+
+  @Test
+  public void countsDisabledEventsPerType() {
+    var registry = new SimpleMeterRegistry();
+    var metrics = new TributeMetrics(registry);
+
+    metrics.eventDisabled("new_donation");
+    metrics.eventDisabled("new_donation");
+    metrics.eventDisabled("new_subscription");
+
+    assertEquals(
+      2,
+      registry
+        .counter(
+          TributeMetrics.EVENTS_DISABLED_METRIC_NAME,
+          TributeMetrics.TYPE_TAG,
+          "new_donation"
+        )
+        .count()
+    );
+    assertEquals(
+      1,
+      registry
+        .counter(
+          TributeMetrics.EVENTS_DISABLED_METRIC_NAME,
+          TributeMetrics.TYPE_TAG,
+          "new_subscription"
+        )
+        .count()
+    );
+    assertEquals(
+      0,
+      registry
+        .counter(
+          TributeMetrics.EVENTS_HANDLED_METRIC_NAME,
+          TributeMetrics.TYPE_TAG,
+          "new_donation"
+        )
+        .count()
+    );
+  }
+
+  @Test
   public void countsInvalidEventsPerType() {
     var registry = new SimpleMeterRegistry();
     var metrics = new TributeMetrics(registry);

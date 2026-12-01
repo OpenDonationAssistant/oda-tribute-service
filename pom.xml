@@ -10,7 +10,7 @@
   <parent>
     <groupId>io.micronaut.platform</groupId>
     <artifactId>micronaut-parent</artifactId>
-    <version>5.2.5</version>
+    <version>5.2.8</version>
   </parent>
 
   <properties>
@@ -23,7 +23,7 @@
     <micronaut.aot.packageName>io.github.opendonationassistant.aot.generated</micronaut.aot.packageName>
     <micronaut.runtime>netty</micronaut.runtime>
     <exec.mainClass>io.github.opendonationassistant.Application</exec.mainClass>
-    <oda.version>0.12.249</oda.version>
+    <oda.version>0.12.251</oda.version>
     <sonar.organization>opendonationassistant</sonar.organization>
     <sonar.projectKey>OpenDonationAssistant_oda-tribute-service</sonar.projectKey>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>

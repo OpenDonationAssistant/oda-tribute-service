@@ -1,15 +1,19 @@
 package io.github.opendonationassistant.tribute.handlers;
 
 import com.fasterxml.uuid.Generators;
+import io.github.opendonationassistant.commons.Systems;
+import io.github.opendonationassistant.commons.logging.ODALogger;
 import io.github.opendonationassistant.events.AbstractMessageHandler;
 import io.github.opendonationassistant.events.HasRecipientId;
 import io.github.opendonationassistant.tribute.RecipientSettings;
 import io.github.opendonationassistant.tribute.RecipientSettingsRepository;
 import io.micronaut.serde.ObjectMapper;
 import io.micronaut.serde.annotation.Serdeable;
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
 import java.util.Map;
+import java.util.Optional;
 
 @Singleton
 public class TokenSettingsChangedHandler
@@ -17,8 +21,10 @@ public class TokenSettingsChangedHandler
     TokenSettingsChangedHandler.TokenSettingsChanged
   > {
 
+  private final ODALogger log = new ODALogger(this);
   private final RecipientSettingsRepository repository;
 
+  @Inject
   public TokenSettingsChangedHandler(
     ObjectMapper mapper,
     RecipientSettingsRepository repository
@@ -41,10 +47,20 @@ public class TokenSettingsChangedHandler
 
   @Override
   public void handle(TokenSettingsChanged message) throws IOException {
+    var system = message.system();
+    if (!Systems.Tribute.getName().equals(system)) {
+      return;
+    }
     var settings = message.settings();
+    var existing = findExisting(message);
     var recipientSettings = new RecipientSettings(
-      Generators.timeBasedEpochGenerator().generate().toString(),
+      existing
+        .map(RecipientSettings::id)
+        .orElseGet(TokenSettingsChangedHandler::newId),
       message.recipientId(),
+      message.id(),
+      message.enabled() && !message.deleted(),
+      message.deleted(),
       boolSetting(settings, "handleDonations"),
       boolSetting(settings, "handleSubscriptions"),
       boolSetting(settings, "handlePurchases"),
@@ -64,7 +80,21 @@ public class TokenSettingsChangedHandler
       boolSetting(settings, "purchasesAddToGoal"),
       boolSetting(settings, "purchasesCountInTop")
     );
-    repository.save(recipientSettings);
+    if (existing.isPresent()) {
+      repository.update(recipientSettings);
+    } else {
+      repository.save(recipientSettings);
+    }
+  }
+
+  private Optional<RecipientSettings> findExisting(
+    TokenSettingsChanged message
+  ) {
+    return repository.findByTokenId(message.id());
+  }
+
+  private static String newId() {
+    return Generators.timeBasedEpochGenerator().generate().toString();
   }
 
   private boolean boolSetting(Map<String, Object> settings, String key) {

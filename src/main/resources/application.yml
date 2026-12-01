@@ -37,3 +37,6 @@ flyway:
   datasources:
     default:
       enabled: true
+rabbitmq:
+  rpc:
+    timeout: 3s

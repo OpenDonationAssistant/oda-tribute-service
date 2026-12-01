@@ -17,6 +17,10 @@ public class TributeMetrics {
     "tribute.events.unhandled";
   public static final String EVENTS_NOSETTINGS_METRIC_NAME =
     "tribute.events.nosettings";
+  public static final String EVENTS_DISABLED_METRIC_NAME =
+    "tribute.events.disabled";
+  public static final String EVENTS_UNAUTHORIZED_METRIC_NAME =
+    "tribute.events.unauthorized";
   public static final String EVENTS_INVALID_METRIC_NAME = "tribute.events.invalid";
   public static final String TYPE_TAG = "type";
   public static final String UNKNOWN = "unknown";
@@ -42,6 +46,14 @@ public class TributeMetrics {
 
   public void eventNoSettings(@Nullable String type) {
     counter(EVENTS_NOSETTINGS_METRIC_NAME, type).increment();
+  }
+
+  public void eventDisabled(@Nullable String type) {
+    counter(EVENTS_DISABLED_METRIC_NAME, type).increment();
+  }
+
+  public void eventUnauthorized(@Nullable String type) {
+    counter(EVENTS_UNAUTHORIZED_METRIC_NAME, type).increment();
   }
 
   public void eventInvalid(@Nullable String type) {
