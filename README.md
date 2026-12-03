@@ -119,8 +119,14 @@ acknowledged with `204`, while a malformed payload is answered with `400` and lo
 offending payload — for an operator to inspect.
 
 Handled events are `new_donation`, `recurrent_donation`, `new_subscription`, `renewed_subscription` and
-`new_digital_product`. Each one becomes an `AddHistoryItemCommand` with `system = "Tribute"` and a globally
-unique `paymentId` (the history service dedupes on it across all recipients):
+`new_digital_product`. Every one of them becomes an `AddHistoryItemCommand` with `system = "Tribute"`,
+`event = "payment"` and a globally unique `paymentId` (the history service dedupes on it across all recipients).
+
+`event = "payment"` is the type the rest of the platform keys on: the console renders the Tribute history filter as
+`system = "Tribute"` plus `event = "payment"`, `oda-automation-service`'s donation trigger, `oda-indexes-service`
+and `oda-streamelements-service` ignore everything else, and an alert reaches the alert widget only for that type.
+The Tribute event kind is not lost — it is encoded in the `paymentId`, which the history service exposes as the
+item's `originId` (`donation`, `recurrent`, `subscription`, `purchase`):
 
 | Event | `paymentId` |
 |-------|-------------|
@@ -178,8 +184,8 @@ Operational notes:
   one RPC instead of one per request, and a rotated key costs at most that window of `401`s — which Tribute
   retries. The RPC itself is bounded twice: `rabbitmq.rpc.timeout: 3s` makes the client abandon the call and a 3 s
   ceiling in the verifier keeps one unresponsive recipient-service from pinning a webhook thread.
-- A settings row written before token ids were stored (`token_id` is `NULL`, see `V2`) cannot be verified and
-  therefore answers `401`. Tribute retries give about a day to fix it: the streamer only has to save the Tribute
-  integration once, which emits `TokenSettingsChanged` and attaches the token id to the row.
+- A settings row without a token id cannot be verified and therefore answers `401`. Rows of the current schema
+  always carry one (`token_id` is `not null`); only a database created by an older schema could hold such a row, and
+  re-saving the Tribute integration once fixes it by emitting `TokenSettingsChanged`.
 - `tribute.events.unauthorized` rising without a matching traffic change means the stored API key no longer
   matches the Tribute dashboard (regenerated key) or a delivery comes from someone else.

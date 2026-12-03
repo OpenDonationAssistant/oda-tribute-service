@@ -79,7 +79,7 @@ public class TributeWebhookTest {
     assertEquals("Keep up the great work!", command.message());
     assertEquals(CREATED_AT, command.authorizationTimestamp());
     assertEquals("Tribute", command.system());
-    assertEquals("new_donation", command.event());
+    assertEquals("payment", command.event());
     assertTrue(command.triggerAlert());
     assertFalse(command.triggerReel());
     assertTrue(command.triggerDonaton());
@@ -111,7 +111,7 @@ public class TributeWebhookTest {
       command.paymentId()
     );
     assertEquals("101", command.externalId());
-    assertEquals("recurrent_donation", command.event());
+    assertEquals("payment", command.event());
     assertOnlyReceivedAndHandled("recurrent_donation");
   }
 
@@ -131,7 +131,7 @@ public class TributeWebhookTest {
     assertEquals(25, command.amount().getMajor());
     assertEquals(0, command.amount().getMinor());
     assertEquals("EUR", command.amount().getCurrency());
-    assertEquals("new_subscription", command.event());
+    assertEquals("payment", command.event());
     assertTrue(command.triggerAlert());
     assertTrue(command.triggerReel());
     assertFalse(command.triggerDonaton());
@@ -147,10 +147,9 @@ public class TributeWebhookTest {
     var response = send(subscription("renewed_subscription"));
 
     assertEquals(200, response.getStatus().getCode());
-    assertEquals(
-      "tribute:recipient-1:subscription:555-7",
-      sentCommand().paymentId()
-    );
+    var command = sentCommand();
+    assertEquals("tribute:recipient-1:subscription:555-7", command.paymentId());
+    assertEquals("payment", command.event());
     assertOnlyReceivedAndHandled("renewed_subscription");
   }
 
@@ -169,7 +168,7 @@ public class TributeWebhookTest {
     assertEquals(30, command.amount().getMajor());
     assertEquals(0, command.amount().getMinor());
     assertEquals("USD", command.amount().getCurrency());
-    assertEquals("new_digital_product", command.event());
+    assertEquals("payment", command.event());
     assertFalse(command.triggerAlert());
     assertFalse(command.triggerReel());
     assertTrue(command.triggerDonaton());

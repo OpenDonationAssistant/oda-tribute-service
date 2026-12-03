@@ -149,7 +149,7 @@ public class TributeWebhookControllerTest {
     );
     assertEquals("Tribute", sent.system());
     assertEquals("42", sent.externalId());
-    assertEquals(EVENT_TYPE, sent.event());
+    assertEquals("payment", sent.event());
     assertTrue(sent.triggerAlert());
     assertTrue(sent.triggerReel());
     assertTrue(sent.triggerDonaton());

@@ -34,6 +34,7 @@ import org.jspecify.annotations.Nullable;
 public class TributeWebhook {
 
   private static final String SYSTEM = "Tribute";
+  private static final String HISTORY_EVENT_TYPE = "payment";
   private static final String PAYMENT_ID_PREFIX = "tribute";
   private static final String ANONYMOUS = "Anonymous";
   private static final String SIGNATURE_HEADER = "trbt-signature";
@@ -342,7 +343,7 @@ public class TributeWebhook {
       List.of(),
       null,
       null,
-      body.name(),
+      HISTORY_EVENT_TYPE,
       null,
       null,
       null,
